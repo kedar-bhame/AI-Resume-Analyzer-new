@@ -1,0 +1,7 @@
+venvapp/
+.git/
+.env
+__pycache__/
+*.pyc
+screenshots/
+RESUME ANALYSER SYNOPSIS.pdf

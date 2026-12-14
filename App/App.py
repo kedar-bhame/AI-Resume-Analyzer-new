@@ -8,6 +8,8 @@ import base64, random
 import time,datetime
 import pymysql
 import os
+import re
+import getpass
 import socket
 import platform
 import geocoder
@@ -91,8 +93,24 @@ def course_recommender(course_list):
 ###### Database Stuffs ######
 
 
+DB_HOST = os.getenv('DB_HOST', 'localhost')
+DB_PORT = int(os.getenv('DB_PORT', '3306'))
+DB_USER = os.getenv('DB_USER', 'root')
+DB_PASSWORD = os.getenv('DB_PASSWORD', 'root@MySQL4admin')
+DB_NAME = os.getenv('DB_NAME', 'cv')
+if not re.fullmatch(r'[A-Za-z0-9_]+', DB_NAME):
+    raise ValueError(f"Invalid DB_NAME: {DB_NAME}")
+
+_init_conn = pymysql.connect(host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD)
+try:
+    with _init_conn.cursor() as _init_cursor:
+        _init_cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}`;")
+    _init_conn.commit()
+finally:
+    _init_conn.close()
+
 # sql connector
-connection = pymysql.connect(host='localhost',user='root',password='root@MySQL4admin',db='cv')
+connection = pymysql.connect(host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD, db=DB_NAME)
 cursor = connection.cursor()
 
 
@@ -157,7 +175,7 @@ def run():
 
 
     # Create the DB
-    db_sql = """CREATE DATABASE IF NOT EXISTS CV;"""
+    db_sql = f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}`;"
     cursor.execute(db_sql)
 
 
@@ -218,20 +236,29 @@ def run():
         act_mob  = st.text_input('Mobile Number*')
         sec_token = secrets.token_urlsafe(12)
         host_name = socket.gethostname()
-        ip_add = socket.gethostbyname(host_name)
-        dev_user = os.getlogin()
+        try:
+            ip_add = socket.gethostbyname(host_name)
+        except Exception:
+            ip_add = "127.0.0.1"
+        try:
+            dev_user = getpass.getuser()
+        except Exception:
+            dev_user = "unknown"
         os_name_ver = platform.system() + " " + platform.release()
-        g = geocoder.ip('me')
-        latlong = g.latlng
-        geolocator = Nominatim(user_agent="http")
-        location = geolocator.reverse(latlong, language='en')
-        address = location.raw['address']
-        cityy = address.get('city', '')
-        statee = address.get('state', '')
-        countryy = address.get('country', '')  
-        city = cityy
-        state = statee
-        country = countryy
+        latlong, city, state, country = "", "", "", ""
+        try:
+            g = geocoder.ip('me')
+            if g and g.latlng:
+                latlong = g.latlng
+                geolocator = Nominatim(user_agent="ai-resume-analyzer")
+                location = geolocator.reverse(latlong, language='en', timeout=5)
+                if location and location.raw:
+                    address = location.raw.get('address', {})
+                    city = address.get('city', '') or address.get('town', '') or address.get('village', '')
+                    state = address.get('state', '')
+                    country = address.get('country', '')
+        except Exception:
+            pass
 
 
         # Upload Resume
@@ -244,8 +271,9 @@ def run():
                 time.sleep(4)
         
             ### saving the uploaded resume to folder
-            save_image_path = './Uploaded_Resumes/'+pdf_file.name
-            pdf_name = pdf_file.name
+            os.makedirs('./Uploaded_Resumes', exist_ok=True)
+            pdf_name = os.path.basename(pdf_file.name)
+            save_image_path = os.path.join('./Uploaded_Resumes', pdf_name)
             with open(save_image_path, "wb") as f:
                 f.write(pdf_file.getbuffer())
             show_pdf(save_image_path)
@@ -670,7 +698,9 @@ def run():
         if st.button('Login'):
             
             ## Credentials 
-            if ad_user == 'admin' and ad_password == 'admin@resume-analyzer':
+            admin_user = os.getenv('ADMIN_USER', 'admin')
+            admin_password = os.getenv('ADMIN_PASSWORD', 'admin@resume-analyzer')
+            if ad_user == admin_user and ad_password == admin_password:
                 
                 ### Fetch miscellaneous data from user_data(table) and convert it into dataframe
                 cursor.execute('''SELECT ID, ip_add, resume_score, convert(Predicted_Field using utf8), convert(User_level using utf8), city, state, country from user_data''')
