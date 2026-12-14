@@ -151,25 +151,11 @@ def run():
     # (Logo, Heading, Sidebar etc)
     img = Image.open('./Logo/RESUM.png')
     st.image(img)
-    st.sidebar.markdown("# Choose Something...")
+    st.sidebar.markdown("# Navigation")
     activities = ["User", "Feedback", "About", "Admin"]
     choice = st.sidebar.selectbox("Choose among the given options:", activities)
-    link = '<b>Built with 🤍 by <a href="https://dnoobnerd.netlify.app/" style="text-decoration: none; color: #021659;">Deepak Padhi</a></b>' 
-    st.sidebar.markdown(link, unsafe_allow_html=True)
-    st.sidebar.markdown('''
-        <!-- site visitors -->
-
-        <div id="sfct2xghr8ak6lfqt3kgru233378jya38dy" hidden></div>
-
-        <noscript>
-            <a href="https://www.freecounterstat.com" title="hit counter">
-                <img src="https://counter9.stat.ovh/private/freecounterstat.php?c=t2xghr8ak6lfqt3kgru233378jya38dy" border="0" title="hit counter" alt="hit counter"> -->
-            </a>
-        </noscript>
-    
-        <p>Visitors <img src="https://counter9.stat.ovh/private/freecounterstat.php?c=t2xghr8ak6lfqt3kgru233378jya38dy" title="Free Counter" Alt="web counter" width="60px"  border="0" /></p>
-    
-    ''', unsafe_allow_html=True)
+    st.sidebar.markdown("---")
+    st.sidebar.caption("AI Resume Analyzer • College Project")
 
     ###### Creating Database and Table ######
 
@@ -663,25 +649,17 @@ def run():
         st.markdown('''
 
         <p align='justify'>
-            A tool which parses information from a resume using natural language processing and finds the keywords, cluster them onto sectors based on their keywords. And lastly show recommendations, predictions, analytics to the applicant based on keyword matching.
+            An NLP-powered resume analysis application that extracts key details and skills from PDF resumes, predicts suitable career domains based on skill keywords, and provides tailored skill, course, and resume-writing recommendations along with an overall resume score.
         </p>
 
         <p align="justify">
-            <b>How to use it: -</b> <br/><br/>
+            <b>How to use it:</b> <br/><br/>
             <b>User -</b> <br/>
-            In the Side Bar choose yourself as user and fill the required fields and upload your resume in pdf format.<br/>
-            Just sit back and relax our tool will do the magic on it's own.<br/><br/>
+            Select <b>User</b> in the sidebar, fill in the required details, and upload a resume in PDF format to receive instant parsing, domain prediction, score breakdown, and recommendations.<br/><br/>
             <b>Feedback -</b> <br/>
-            A place where user can suggest some feedback about the tool.<br/><br/>
+            Submit ratings and feedback about the application and view aggregated user ratings.<br/><br/>
             <b>Admin -</b> <br/>
-            For login use <b>admin</b> as username and <b>admin@resume-analyzer</b> as password.<br/>
-            It will load all the required stuffs and perform analysis.
-        </p><br/><br/>
-
-        <p align="justify">
-            Built with 🤍 by 
-            <a href="https://dnoobnerd.netlify.app/" style="text-decoration: none; color: grey;">Deepak Padhi</a> through 
-            <a href="https://www.linkedin.com/in/mrbriit/" style="text-decoration: none; color: grey;">Dr Bright --(Data Scientist)</a>
+            Sign in with administrator credentials to view candidate submissions, export CSV reports, and explore usage analytics charts.
         </p>
 
         ''',unsafe_allow_html=True)  
@@ -709,7 +687,7 @@ def run():
                 
                 ### Total Users Count with a Welcome Message
                 values = plot_data.Idt.count()
-                st.success("Welcome Deepak ! Total %d " % values + " User's Have Used Our Tool : )")                
+                st.success(f"Welcome Admin! Total {values} user(s) have used this tool.")
                 
                 ### Fetch user data from user_data(table) and convert it into dataframe
                 cursor.execute('''SELECT ID, sec_token, ip_add, act_name, act_mail, act_mob, convert(Predicted_Field using utf8), Timestamp, Name, Email_ID, resume_score, Page_no, pdf_name, convert(User_level using utf8), convert(Actual_skills using utf8), convert(Recommended_skills using utf8), convert(Recommended_courses using utf8), city, state, country, latlong, os_name_ver, host_name, dev_user from user_data''')
